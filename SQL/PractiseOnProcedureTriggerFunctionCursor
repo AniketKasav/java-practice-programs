@@ -1,0 +1,318 @@
+Practice Database
+CREATE DATABASE CompanyDB;
+USE CompanyDB;
+CREATE TABLE Department (
+    dept_id INT PRIMARY KEY,
+    dept_name VARCHAR(50),
+    location VARCHAR(50)
+);
+CREATE TABLE Employee (
+    emp_id INT PRIMARY KEY,
+    emp_name VARCHAR(50),
+    salary DECIMAL(10,2),
+    dept_id INT,
+    joining_date DATE,
+    status VARCHAR(20),
+    FOREIGN KEY (dept_id) REFERENCES Department(dept_id)
+);
+CREATE TABLE Project (
+    project_id INT PRIMARY KEY,
+    project_name VARCHAR(100),
+    dept_id INT,
+    budget DECIMAL(12,2),
+    FOREIGN KEY (dept_id) REFERENCES Department(dept_id)
+);
+
+CREATE TABLE Employee_Project (
+    emp_id INT,
+    project_id INT,
+    hours_worked INT,
+    PRIMARY KEY (emp_id, project_id),
+    FOREIGN KEY (emp_id) REFERENCES Employee(emp_id),
+    FOREIGN KEY (project_id) REFERENCES Project(project_id)
+);
+CREATE TABLE Salary_Log (
+    log_id INT AUTO_INCREMENT PRIMARY KEY,
+    emp_id INT,
+    old_salary DECIMAL(10,2),
+    new_salary DECIMAL(10,2),
+    changed_at DATETIME
+);
+Insert Sample Data
+INSERT INTO Department VALUES
+(1, 'IT', 'Pune'),
+(2, 'HR', 'Mumbai'),
+(3, 'Sales', 'Pune'),
+(4, 'Finance', 'Delhi');
+INSERT INTO Employee VALUES
+(101, 'Amit', 45000, 1, '2023-01-15', 'Active'),
+(102, 'Neha', 60000, 1, '2022-06-10', 'Active'),
+(103, 'Rahul', 35000, 2, '2024-02-20', 'Active'),
+(104, 'Sneha', 55000, 3, '2021-11-05', 'Active'),
+(105, 'Vikas', 70000, 4, '2020-08-17', 'Active'),
+(106, 'Priya', 40000, 2, '2023-09-12', 'Inactive'),
+(107, 'Rohit', 50000, 3, '2022-12-01', 'Active'),
+(108, 'Pooja', 65000, 1, '2021-04-25', 'Active');
+
+INSERT INTO Project VALUES
+(201, 'Website Development', 1, 500000),
+(202, 'Mobile Application', 1, 700000),
+(203, 'Recruitment Drive', 2, 200000),
+(204, 'Sales Campaign', 3, 350000),
+(205, 'Financial Audit', 4, 300000);
+INSERT INTO Employee_Project VALUES
+(101, 201, 120),
+(102, 201, 150),
+(102, 202, 100),
+(103, 203, 80),
+(104, 204, 130),
+(105, 205, 160),
+(107, 204, 90),
+(108, 202, 140);
+=============================================================================
+1. Stored Procedure
+Q1. Create a stored procedure named GetAllEmployees that displays all records from the Employee table.
+ans:
+mysql> delimiter //
+mysql> create procedure GetAllEmployees()
+    -> begin
+    ->  select * from employee;
+    -> end
+    -> //
+Query OK, 0 rows affected (0.43 sec)
+----------------------------------------------------------------
+Q2. Create a stored procedure named GetActiveEmployees that displays only employees whose status is Active.
+ans:
+mysql> delimiter //
+mysql> create procedure GetActiveEmployees()
+    -> begin
+    ->  select * from employee where status='Active';
+    -> end
+    -> //
+Query OK, 0 rows affected (0.44 sec)
+----------------------------------------------------------------------------
+Q3. Create a stored procedure named GetEmployeesByDepartment that accepts a dept_id as an input parameter and displays all employees belonging to that department.
+ans:
+mysql> delimiter //
+mysql> create procedure GetEmployeesByDepartment(IN id int)
+    -> begin
+    ->  select * from employee e where e.dept_id=id;
+    -> end
+    -> //
+Query OK, 0 rows affected (0.11 sec)
+mysql> call GetEmployeesByDepartment(1)//
++--------+----------+----------+---------+--------------+--------+
+| emp_id | emp_name | salary   | dept_id | joining_date | status |
++--------+----------+----------+---------+--------------+--------+
+|    101 | Amit     | 45000.00 |       1 | 2023-01-15   | Active |
+|    102 | Neha     | 60000.00 |       1 | 2022-06-10   | Active |
+|    108 | Pooja    | 65000.00 |       1 | 2021-04-25   | Active |
++--------+----------+----------+---------+--------------+--------+
+3 rows in set (0.00 sec)
+------------------------------------------------------------------------------------
+Q4. Create a stored procedure named IncreaseSalary that accepts an employee ID and percentage as parameters and increases that employee's salary by the given percentage.
+Example:
+Employee ID = 101
+Percentage = 10
+45000 → 49500
+ans:
+mysql> delimiter //
+mysql> create procedure IncreaseSalary(IN id int,IN per int)
+    -> begin
+    ->  update employee set salary=salary*(1+per/100) where emp_id=id;
+    -> end
+    -> //
+Query OK, 0 rows affected (0.43 sec)
+
+
+Q5. Create a stored procedure named DepartmentSalaryReport that accepts a department ID and displays:
+Department Name
+Number of Employees
+Minimum Salary
+Maximum Salary
+Average Salary
+Total Salary
+ans:
+mysql> delimiter //
+mysql> create procedure DepartmentSalaryReport(IN p_dept_id int)
+    -> begin
+    ->  select count(emp_id) as No_Of_Emp,min(salary) as MIN_SAL,max(salary) as MAX_SAL,avg(salary) as AVG_SAL,sum(salary) as TOTAL_SAL from employee where dept_id=p_dept_id group by dept_id;
+    -> end
+    -> //
+Query OK, 0 rows affected (0.42 sec)
+
+mysql> call DepartmentSalaryReport(1);
+    -> //
++-----------+----------+----------+--------------+-----------+
+| No_Of_Emp | MIN_SAL  | MAX_SAL  | AVG_SAL      | TOTAL_SAL |
++-----------+----------+----------+--------------+-----------+
+|         3 | 49500.00 | 65000.00 | 58166.666667 | 174500.00 |
++-----------+----------+----------+--------------+-----------+
+1 row in set (0.00 sec)
+
+Query OK, 0 rows affected (0.00 sec)
+==================================================================================
+2. Trigger
+Q1. Create a trigger that automatically converts an employee's name to uppercase before inserting a new employee.
+Example:
+Input:
+rahul
+Stored:
+RAHUL
+ans:
+mysql> delimiter //
+mysql> create trigger changeName before insert on employee for each row
+    -> begin
+    ->   set new.emp_name=upper(new.emp_name);
+    -> end
+    -> //
+Query OK, 0 rows affected (0.46 sec)
+------------------------------------------------------------------------------------
+Q2. Create a trigger that prevents an employee from being inserted when the salary is less than 15000.
+ans;
+mysql> delimiter //
+mysql> create trigger checkSal before insert on employee for each row
+    -> begin
+    ->  if new.salary<15000 then
+    ->  signal sqlstate '45000'
+    ->  set message_text='Employee salary must be at least 15000';
+    -> end if;
+    -> end
+    -> //
+Query OK, 0 rows affected (0.45 sec)
+mysql> insert into employee values(110,'friday',14000,1,'2026-10-10','Active')//
+ERROR 1644 (45000): Employee salary must be at least 15000
+mysql>
+-------------------------------------------------------------------------------------
+Q3. Create a trigger named SalaryUpdateLog that stores salary changes in the Salary_Log table whenever an employee's salary is updated.
+Store:
+Employee ID
+Old Salary
+New Salary
+Date and Time
+ans:
+DELIMITER //
+
+CREATE TRIGGER SalaryUpdateLog
+AFTER UPDATE ON employee
+FOR EACH ROW
+BEGIN
+    IF OLD.salary <> NEW.salary THEN
+        INSERT INTO Salary_Log
+        VALUES (
+            NEW.emp_id,
+            OLD.salary,
+            NEW.salary,
+            NOW()
+        );
+    END IF;
+END //
+
+DELIMITER ;
+--------------------------------------------------------------------------------------------
+Q4. Create a trigger that prevents an employee's salary from being decreased.
+Example:
+Current Salary = 50000
+New Salary = 45000
+Result:
+Update should not be allowed.
+ans:
+mysql> delimiter //
+mysql> create trigger preventSalaryDecrease before update on employee for each row
+    -> begin
+    ->   if new.salary<old.salary then
+    ->     signal sqlstate '45000'
+    ->     set message_text='salary cannot be decreased';
+    -> end if;
+    -> end
+    -> //
+Query OK, 0 rows affected (0.48 sec)
+mysql> update employee set salary=45000 where emp_id=101//
+ERROR 1644 (45000): salary cannot be decreased
+mysql>
+------------------------------------------------------------------------------------------
+Q5. Create a trigger that automatically changes the employee's status to Active before insertion when no status is provided.
+ans:
+mysql> delimiter //
+mysql> create trigger setStatus before insert on employee for each row
+    -> begin
+    ->   if new.status is null then
+    ->   set new.status='Active';
+    -> end if;
+    -> end
+    -> //
+Query OK, 0 rows affected (0.43 sec)
+
+==============================================================================================
+3. SQL Functions
+Q1. Create a function named AnnualSalary that accepts monthly salary and returns annual salary.
+Example:
+Monthly Salary = 50000
+Annual Salary = 600000
+ans:
+mysql> delimiter //
+mysql> create function annualSalary(monthlySalary int) returns int deterministic
+    -> begin
+    ->   return monthlySalary*12;
+    -> end
+    -> //
+Query OK, 0 rows affected (0.44 sec)
+mysql> select annualSalary(15000) as annual_salary//
++---------------+
+| annual_salary |
++---------------+
+|        180000 |
++---------------+
+1 row in set (0.00 sec)
+----------------------------------------------------------------------------
+Q2. Create a function named EmployeeCount that accepts a department ID and returns the total number of employees in that department.
+mysql> delimiter //
+mysql> create function EmployeeCount(dept_id int) returns int deterministic
+    -> begin
+    ->  return (select count(e.dept_id) from employee e where e.dept_id=dept_id);
+    -> end
+    -> //
+Query OK, 0 rows affected (0.46 sec)
+mysql> select EmployeeCount(1) as emp_count //
++-----------+
+| emp_count |
++-----------+
+|         3 |
++-----------+
+1 row in set (0.00 sec)
+------------------------------------------------------------------------------
+Q3. Create a function named SalaryGrade that accepts salary and returns:
+Salary >= 60000
+Grade = High
+Salary >= 40000 and < 60000
+Grade = Medium
+Salary < 40000
+Grade = Low
+ans:
+mysql> create function SalaryGrade(salary int)returns varchar(100) deterministic
+    -> begin
+    ->  if salary>=60000 then
+    ->    return 'High';
+    ->  elseif salary>=40000 and salary<60000 then
+    ->    return 'Medium';
+    ->  else
+    ->    return 'Low';
+    -> end if;
+    -> end
+    -> //
+Query OK, 0 rows affected (0.43 sec)
+mysql> select SalaryGrade(55000) as Grade//
++--------+
+| Grade  |
++--------+
+| Medium |
++--------+
+1 row in set (0.00 sec)
+-------------------------------------------------------------------
+Q4. Create a function named ExperienceYears that accepts an employee's joining date and returns the employee's completed years of experience.
+Example:
+Joining Date: 2022-01-10
+Current Date: 2026-09-29
+Result: 4 Years
+Q5. Create a function named DepartmentTotalSalary that accepts a department ID and returns the total salary paid to employees belonging to that department.
+=============================================================================================
