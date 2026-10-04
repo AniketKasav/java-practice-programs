@@ -314,5 +314,88 @@ Example:
 Joining Date: 2022-01-10
 Current Date: 2026-09-29
 Result: 4 Years
+ans:
+mysql> delimiter //
+mysql> create function ExperienceYears(jdate date)returns int deterministic
+    -> begin
+    ->  return timestampdiff(year,jdate,curdate());
+    -> end
+    -> //
+Query OK, 0 rows affected (0.43 sec)
+mysql> select  ExperienceYears('2024-9-15') as yearOfExp//
++-----------+
+| yearOfExp |
++-----------+
+|         2 |
++-----------+
+1 row in set (0.00 sec)
 Q5. Create a function named DepartmentTotalSalary that accepts a department ID and returns the total salary paid to employees belonging to that department.
+ans:
+
+mysql> delimiter //
+mysql> create function DepartmentTotalSalary(deptid int)returns int deterministic
+    -> begin
+    ->   return (select sum(salary) from employee where dept_id=deptid);
+    -> end
+    -> //
+Query OK, 0 rows affected (0.45 sec)
+mysql> select DepartmentTotalSalary(1) as totalSalarySum//
++----------------+
+| totalSalarySum |
++----------------+
+|         174500 |
++----------------+
+1 row in set (0.00 sec)
+
 =============================================================================================
+4. Cursor
+For cursor questions, write the required logic inside a stored procedure.
+Easy
+Q1. Create a cursor that reads all employee names one by one from the Employee table.
+ans:
+mysql> delimiter //
+mysql> create procedure  get_employee_names()
+    -> begin
+    ->  declare done int default 0;
+    ->  declare emp_name varchar(100);
+    ->  declare emp_cursor cursor for select e.emp_name from employee e;
+    ->  declare continue handler for not found set done=1;
+    ->  open emp_cursor;
+    ->
+    ->  read_loop:loop
+    ->  fetch emp_cursor into emp_name;
+    ->  if done=1 then
+    ->    leave read_loop;
+    ->  end if;
+    ->
+    ->  select emp_name;
+    -> end loop;
+    -> close emp_cursor;
+    -> end
+    -> //
+Query OK, 0 rows affected (0.51 sec)
+Q2. Create a cursor that reads employee name and salary one by one and displays/processes them.
+Q3. Create a cursor that checks every employee's salary and increases salary by 10% if the current salary is less than 40000.
+Example:
+Rahul = 35000
+New Salary:
+38500
+Q4. Create a cursor that processes employees one by one and classifies them based on salary:
+Salary >= 60000 → High
+Salary >= 40000 → Medium
+Salary < 40000 → Low
+Store the result in a new table:
+CREATE TABLE Employee_Salary_Grade (
+    emp_id INT,
+    emp_name VARCHAR(50),
+    salary DECIMAL(10,2),
+    grade VARCHAR(20)
+);
+Q5. Create a cursor that calculates the total salary of employees department-wise and stores the result in:
+CREATE TABLE Department_Salary_Summary (
+    dept_id INT,
+    total_employees INT,
+    total_salary DECIMAL(12,2)
+);
+
+===================================================================================================
