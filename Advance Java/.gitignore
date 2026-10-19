@@ -1,0 +1,79 @@
+# =============================================
+#  .gitignore for Eclipse Java Workspace
+# =============================================
+
+# ----- Compiled Java Binaries -----
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+
+# Compiled output directories
+bin/
+out/
+target/
+
+# ----- Eclipse IDE Files -----
+.metadata/
+.classpath
+.project
+.settings/
+*.launch
+*.pydevproject
+.externalToolBuilders/
+.buildpath
+.target
+.factorypath
+
+# ----- Eclipse workspace crash dumps -----
+*.hprof
+
+# ----- IntelliJ IDEA (just in case) -----
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# ----- VS Code (just in case) -----
+.vscode/
+
+# ----- Maven / Gradle (just in case) -----
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.gradle/
+gradle-app.setting
+
+# ----- OS Generated Files -----
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+
+# ----- Logs -----
+*.log
+
+# ----- Database credentials (keep sensitive info safe!) -----
+*.properties
+!**/sample.properties
+
+# ----- Temporary Files -----
+*.tmp
+*.bak
+*.swp
+*.swo
